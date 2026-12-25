@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://ba53c360jjchr"]
+
+[ext_resource type="Script" uid="uid://bg52tuxrsedcf" path="res://streetview.gd" id="1_oex3p"]
+
+[node name="StreetView" type="Node3D" unique_id=385260433]
+script = ExtResource("1_oex3p")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=305158732]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 90, 70)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1243225980]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 30, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1168346623]
+
+[node name="InfoLabel" type="Label" parent="CanvasLayer" unique_id=477901696]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "POOP YO MAMA"

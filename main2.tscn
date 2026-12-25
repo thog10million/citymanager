@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://ba53c360jjchr"]
+
+[ext_resource type="Script" uid="uid://bg52tuxrsedcf" path="res://streetview.gd" id="1_oex3p"]
+[ext_resource type="Script" uid="uid://sydshfoggxok" path="res://camera_rig.gd" id="2_dmrlw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dmrlw"]
+bg_color = Color(0.89453125, 0.89453125, 0.89453125, 1)
+
+[node name="StreetView" type="Node3D" unique_id=385260433]
+script = ExtResource("1_oex3p")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1243225980]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 30, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1168346623]
+
+[node name="InfoPanel" type="PanelContainer" parent="CanvasLayer" unique_id=826693314]
+offset_top = 27.0
+offset_right = 126.0
+offset_bottom = 27.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dmrlw")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/InfoPanel" unique_id=204336092]
+layout_mode = 2
+
+[node name="InfoLabel" type="Label" parent="CanvasLayer/InfoPanel/VBoxContainer" unique_id=477901696]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "POOP YO MAMA"
+
+[node name="CrossSectionBar" type="HBoxContainer" parent="CanvasLayer/InfoPanel/VBoxContainer" unique_id=707237377]
+layout_mode = 2
+
+[node name="NumberRow" type="HBoxContainer" parent="CanvasLayer/InfoPanel/VBoxContainer" unique_id=2076783555]
+layout_mode = 2
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=282106553]
+script = ExtResource("2_dmrlw")
+
+[node name="PitchPivot" type="Node3D" parent="CameraRig" unique_id=132333936]
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/PitchPivot" unique_id=305158732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 50, 0)
