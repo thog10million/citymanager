@@ -52,17 +52,55 @@ var arterial_rebuilt = [
 	{"type": "sidewalk", "width": 10.0},
 ]
 
+var local = [
+	{"type": "sidewalk", "width": 10.0},
+	{"type": "parking", "width": 9.0},
+	{"type": "car_lane", "width": 11.0},
+	{"type": "car_lane", "width": 11.0},
+	{"type": "parking", "width": 9.0},
+	{"type": "sidewalk", "width": 10.0},
+]
+
 var streets = [
 	{"name": "Arterial", "cross_section": arterial, "z": -60},
 	{"name": "Rebuilt", "cross_section": arterial_rebuilt, "z": 60}
 ]
-	
+
+var nodes = [Vector2(0,0), Vector2(300,0), Vector2(-300, 0), Vector2(0, 300), Vector2(0, -300)]
+
+var segments = [
+	{"name": "Cedar Ave N", "a": 3, "b": 0, "cross_section": local},
+	{"name": "Cedar Ave S", "a": 0, "b": 4, "cross_section": local},
+	{"name": "Hennepin Ave", "a": 2, "b": 0, "cross_section": arterial},
+	{"name": "Hennepin Ave", "a": 0, "b": 1, "cross_section": arterial}
+]
+
+func draw_segment(a, b, cross_section):
+	var direction = (b - a).normalized()		# A pair of numbers like those on a unit circle with radius 1, used to determine a direction
+	var sideways = Vector2(-direction.y, direction.x)
+	var midpoint = (a + b) / 2.0		# Point halfway between two ends
+	var length = a.distance_to(b)	# How long segment is
+	var offset = -total_width(cross_section) / 2.0		# Start drawing the road to the side so that the center of the road is where we draw it
+	for element in cross_section:
+		var width = element["width"]
+		var box = MeshInstance3D.new()
+		var shape = BoxMesh.new()
+		var height = element_heights[element["type"]] * 0.1
+		var strip_center = midpoint + sideways * (offset + width / 2.0)
+		shape.size = Vector3(width, height, length)
+		box.mesh = shape
+		box.position = Vector3(strip_center.x, height / 2.0, strip_center.y)
+		box.rotation.y = atan2(direction.x, direction.y)		
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = element_colors[element["type"]]
+		box.material_override = mat
+		add_child(box)
+		offset += width
 
 func _ready():
 	for street in streets:
 		draw_street(street["cross_section"], street["z"])
-	#crosssectionbar.add_theme_constant_override("separation", 0)
-	#numberrow.add_theme_constant_override("separation", 0)
+	draw_segment(nodes[0], nodes[1], arterial)
 	
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
