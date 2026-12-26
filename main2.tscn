@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ba53c360jjchr"]
 
 [ext_resource type="Script" uid="uid://bg52tuxrsedcf" path="res://streetview.gd" id="1_oex3p"]
+[ext_resource type="Script" uid="uid://dbkk5nnq5bpfe" path="res://cam_rig.gd" id="2_dmrlw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dmrlw"]
 bg_color = Color(0.89453125, 0.89453125, 0.89453125, 1)
@@ -32,3 +33,12 @@ layout_mode = 2
 
 [node name="NumberRow" type="HBoxContainer" parent="CanvasLayer/InfoPanel/VBoxContainer" unique_id=2076783555]
 layout_mode = 2
+
+[node name="CamRig" type="Node3D" parent="." unique_id=938273654]
+script = ExtResource("2_dmrlw")
+
+[node name="Pitch" type="Node3D" parent="CamRig" unique_id=1655087306]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CamRig/Pitch" unique_id=191952239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 100)
