@@ -66,13 +66,14 @@ var streets = [
 	{"name": "Rebuilt", "cross_section": arterial_rebuilt, "z": 60}
 ]
 
-var nodes = [Vector2(0,0), Vector2(300,0), Vector2(-300, 0), Vector2(0, 300), Vector2(0, -300)]
+var nodes = [Vector2(0,0), Vector2(300,0), Vector2(-300, 0), Vector2(0, 300), Vector2(0, -300), Vector2(300, 300)]
 
 var segments = [
 	{"name": "Cedar Ave N", "a": 3, "b": 0, "cross_section": local},
 	{"name": "Cedar Ave S", "a": 0, "b": 4, "cross_section": local},
 	{"name": "Hennepin Ave", "a": 2, "b": 0, "cross_section": arterial},
-	{"name": "Hennepin Ave", "a": 0, "b": 1, "cross_section": arterial}
+	{"name": "Hennepin Ave", "a": 0, "b": 1, "cross_section": arterial},
+	{"name": "POOP", "a": 1, "b": 5, "cross_section": arterial}
 ]
 
 func draw_segment(a_index, b_index, cross_section):
@@ -216,7 +217,7 @@ func _ready():
 	#	draw_street(street["cross_section"], street["z"])
 	for segment in segments:
 		draw_segment(segment["a"], segment["b"], segment["cross_section"])
-	draw_intersection(0)
+	for i in range(nodes.size()): draw_intersection(i)
 		
 	
 func _unhandled_input(event):
