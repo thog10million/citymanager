@@ -113,34 +113,95 @@ func get_sidewalk_widths(cross_section: Array) -> Vector2:
 		right_sw = cross_section[-1]["width"]
 	return Vector2(left_sw, right_sw)
 	
-func draw_intersection(node_index, cross_section1, cross_section2):
-	var node_position = nodes[node_index]
-	var sidewalk_x = 0
-	var sidewalk_z = 0
-	for element in cross_section1:
+func sidewalk_width(cross_section):
+	var width = 0.0
+	for element in cross_section:
 		if element["type"] == "sidewalk":
-			sidewalk_x = element["width"]
-	for element in cross_section2:
-		if element["type"] == "sidewalk":
-			sidewalk_z = element["width"]
-	var box = BoxMesh.new()
-	for x_sign in [-1, 1]:
-		for z_sign in [-1, 1]:
-			var mesh_instance = MeshInstance3D.new()
-			box.size = Vector3(sidewalk_x, element_heights["sidewalk"], sidewalk_z)	
-			mesh_instance.mesh = box
-			var offset_x = (total_width(cross_section1) - sidewalk_x) / 2.0
-			var offset_z = (total_width(cross_section2) - sidewalk_z) / 2.0
-			mesh_instance.position = Vector3(node_position.x + offset_x * x_sign, element_heights["sidewalk"] / 2.0, node_position.y + offset_z * z_sign)
-
-			var mat = StandardMaterial3D.new()
-			mat.albedo_color = element_colors["sidewalk"]
-			mesh_instance.material_override = mat
-			add_child(mesh_instance)
-		
-			
+			width = element["width"]
+	return width
 	
-		
+func make_box(box_size, box_position, color):
+	var box = BoxMesh.new()
+	var mesh_instance = MeshInstance3D.new()
+	box.size = box_size
+	mesh_instance.mesh = box
+	mesh_instance.position = box_position
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh_instance.material_override = mat
+	add_child(mesh_instance)
+	
+func draw_corner(node_position, cross_section_ns, cross_section_ew, x_sign, z_sign):
+	var sidewalk_x = sidewalk_width(cross_section_ns)
+	var sidewalk_z = sidewalk_width(cross_section_ew)
+	var offset_x = (total_width(cross_section_ns) - sidewalk_x) / 2.0
+	var offset_z = (total_width(cross_section_ew) - sidewalk_z) / 2.0
+	var box_size = Vector3(sidewalk_x, element_heights["sidewalk"], sidewalk_z)
+	var box_position = Vector3(node_position.x + offset_x * x_sign, element_heights["sidewalk"] / 2.0, node_position.y + offset_z * z_sign)
+	make_box(box_size, box_position, element_colors["sidewalk"])
+
+func draw_pavement(node_position, arms):
+	var width_ns = 0.0
+	var width_ew = 0.0
+	var height = element_heights["car_lane"]
+	for side in ["north", "south"]:
+		if arms.has(side): 
+			width_ns = max(width_ns, total_width(arms[side]["cross_section"]))
+	for side in ["east", "west"]:
+		if arms.has(side): 
+			width_ew = max(width_ew, total_width(arms[side]["cross_section"]))
+	if width_ns > 0 and width_ew > 0:
+		var box_size = Vector3(width_ns, height, width_ew)
+		var box_position = Vector3(node_position.x, height / 2.0, node_position.y)
+		make_box(box_size, box_position, element_colors["car_lane"])
+
+
+func draw_intersection(node_index):
+	var node_position = nodes[node_index]
+	var arms = get_arms(node_index)
+
+	# Making the sidewalk corners
+	var corners = [
+		["south", "east", 1, 1],
+		["south", "west", -1, 1],
+		["north", "east", 1, -1],
+		["north", "west", -1, -1],
+	]
+	
+	for corner in corners:
+		var arm_ns = corner[0]
+		var arm_ew = corner[1]
+		var arm_xsign = corner[2]
+		var arm_ysign = corner[3]
+		if arms.has(arm_ns) and arms.has(arm_ew):
+			draw_corner(node_position, arms[arm_ns]["cross_section"], arms[arm_ew]["cross_section"], arm_xsign, arm_ysign)
+			
+	# Making the pavement in the middle	
+	draw_pavement(node_position, arms)
+
+func get_arms(node_index):
+	var arms = {}
+	for segment in segments:		# Get direction
+		var direction = Vector2.ZERO
+		if node_index == segment["a"]:
+			direction = (nodes[segment["b"]]-nodes[segment["a"]]).normalized()
+		elif node_index == segment["b"]:
+			direction = (nodes[segment["a"]]-nodes[segment["b"]]).normalized()
+		else: 
+			continue
+		if direction.x > 0.5:		# ID cardinal direction
+			arms["east"] = segment
+		elif direction.x < -0.5:
+			arms["west"] = segment
+		elif direction.y > 0.5:
+			arms["south"] = segment
+		elif direction.y < -0.5:
+			arms["north"] = segment
+		else: 
+			continue
+	return arms
+			
+				
 func get_node_setback(node_index: int, seg_direction: Vector2) -> float:
 	var perp_width = 0.0
 	for seg in segments:
@@ -155,8 +216,7 @@ func _ready():
 	#	draw_street(street["cross_section"], street["z"])
 	for segment in segments:
 		draw_segment(segment["a"], segment["b"], segment["cross_section"])
-	draw_intersection(0, local, arterial)
-		
+	draw_intersection(0)
 		
 	
 func _unhandled_input(event):
