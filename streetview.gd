@@ -66,7 +66,7 @@ var streets = [
 	{"name": "Rebuilt", "cross_section": arterial_rebuilt, "z": 60}
 ]
 
-var nodes = [Vector2(0,0), Vector2(300,0), Vector2(-300, 0), Vector2(0, 300), Vector2(0, -300), Vector2(300, 300)]
+var nodes = []
 
 var segments = [
 	{"name": "Cedar Ave N", "a": 3, "b": 0, "cross_section": local},
@@ -76,6 +76,13 @@ var segments = [
 	{"name": "POOP", "a": 1, "b": 5, "cross_section": arterial}
 ]
 
+func generate_grid(columns, rows, x_spacing, y_spacing):
+	for row in rows:
+		for column in columns:
+			nodes.append(Vector2(column*x_spacing, row*y_spacing))
+			
+			
+		
 func draw_segment(a_index, b_index, cross_section):
 	var a_coords = nodes[a_index]
 	var b_coords = nodes[b_index]
@@ -104,15 +111,6 @@ func draw_segment(a_index, b_index, cross_section):
 		box.material_override = mat
 		add_child(box)
 		offset += width
-		
-func get_sidewalk_widths(cross_section: Array) -> Vector2:
-	var left_sw = 0.0
-	var right_sw = 0.0
-	if cross_section.size() > 0 and cross_section[0]["type"] == "sidewalk":
-		left_sw = cross_section[0]["width"]
-	if cross_section.size() > 1 and cross_section[-1]["type"] == "sidewalk":
-		right_sw = cross_section[-1]["width"]
-	return Vector2(left_sw, right_sw)
 	
 func sidewalk_width(cross_section):
 	var width = 0.0
@@ -215,10 +213,11 @@ func get_node_setback(node_index: int, seg_direction: Vector2) -> float:
 func _ready():
 	#for street in streets:
 	#	draw_street(street["cross_section"], street["z"])
+	generate_grid(4, 3, 330.0, 660.0)
+	print(nodes)
 	for segment in segments:
 		draw_segment(segment["a"], segment["b"], segment["cross_section"])
-	for i in range(nodes.size()): draw_intersection(i)
-		
+	#for i in range(nodes.size()): draw_intersection(i)
 	
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
