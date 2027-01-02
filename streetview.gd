@@ -70,6 +70,28 @@ var nodes = []
 
 var segments = []
 
+const LOT_WIDTH = 40.0
+const LOT_DEPTH = 135.0
+
+func make_lots(segment_index):
+	var segment = segments[segment_index]
+	var a = nodes[segment["a"]]		# where the street starts
+	var b = nodes[segment["b"]]		# where it ends 
+	var direction = (b - a).normalized()		# Get directionm from a to b
+	var length = a.distance_to(b)		# Length a to b
+	var start = get_node_setback(segment["a"], direction)
+	var end = length - get_node_setback(segment["b"], direction)
+	
+	var step = total_width(segment["cross_section"])/2 + LOT_DEPTH/2	# Step from center of road to middle of this lot
+	print(step)
+	
+	var across = Vector2(-direction.y, direction.x)		# Flips a vector 90 degrees
+	var along = start
+	while along + LOT_WIDTH <= end:
+		var center = a + direction * (along + LOT_WIDTH / 2) + across * -step	# Starting from node center, step down and then to the side. Adds 2 vectors, one of which moves up/down and one of which moves to the side
+		make_box(Vector3(LOT_DEPTH, 1.0, LOT_WIDTH - 2), Vector3(center.x, 0.5, center.y), Color(0.45, 0.6, 0.35))
+		along += LOT_WIDTH
+		
 func generate_grid(columns, rows, x_spacing, y_spacing):
 	for row in rows:
 		for column in columns:
@@ -243,7 +265,7 @@ func get_arms(node_index):
 	return arms
 			
 				
-func get_node_setback(node_index: int, seg_direction: Vector2) -> float:
+func get_node_setback(node_index: int, seg_direction: Vector2) -> float: # how far is it from the middle of this intersection to the edge of the street crossing it?
 	var perp_width = 0.0
 	for seg in segments:
 		if seg["a"] == node_index or seg["b"] == node_index:		# Only fire if the segments actually share a node (they connect at an intersection)
@@ -256,11 +278,10 @@ func _ready():
 	#for street in streets:
 	#	draw_street(street["cross_section"], street["z"])
 	generate_grid(4, 3, 330.0, 660.0)
-	print(nodes)
 	for segment in segments:
 		draw_segment(segment["a"], segment["b"], segment["cross_section"])
 	for i in range(nodes.size()): draw_intersection(i)
-	
+	make_lots(1)
 		
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
