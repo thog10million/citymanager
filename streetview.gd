@@ -68,18 +68,18 @@ var streets = [
 
 var nodes = []
 
-var segments = [
-	{"name": "Cedar Ave N", "a": 3, "b": 0, "cross_section": local},
-	{"name": "Cedar Ave S", "a": 0, "b": 4, "cross_section": local},
-	{"name": "Hennepin Ave", "a": 2, "b": 0, "cross_section": arterial},
-	{"name": "Hennepin Ave", "a": 0, "b": 1, "cross_section": arterial},
-	{"name": "POOP", "a": 1, "b": 5, "cross_section": arterial}
-]
+var segments = []
 
 func generate_grid(columns, rows, x_spacing, y_spacing):
 	for row in rows:
 		for column in columns:
 			nodes.append(Vector2(column*x_spacing, row*y_spacing))
+			var node_id = columns * row + column
+			if column < columns - 1:
+				segments.append({"name": "Test", "a": node_id, "b": node_id + 1, "cross_section": arterial})
+			if row < rows - 1:
+				segments.append({"name": "Test", "a": node_id, "b": node_id + columns, "cross_section": local})
+				
 			
 			
 		
@@ -138,7 +138,22 @@ func draw_corner(node_position, cross_section_ns, cross_section_ew, x_sign, z_si
 	var box_size = Vector3(sidewalk_x, element_heights["sidewalk"], sidewalk_z)
 	var box_position = Vector3(node_position.x + offset_x * x_sign, element_heights["sidewalk"] / 2.0, node_position.y + offset_z * z_sign)
 	make_box(box_size, box_position, element_colors["sidewalk"])
-
+	
+func draw_side_strip(node_position, cross_section_ns, cross_section_ew, z_sign):
+	var sidewalk_z = sidewalk_width(cross_section_ew)
+	var offset_z = (total_width(cross_section_ew)) / 2.0
+	var box_size = Vector3(total_width(cross_section_ns), element_heights["sidewalk"], sidewalk_z)
+	var box_position = Vector3(node_position.x, element_heights["sidewalk"] / 2.0, node_position.y + (offset_z - sidewalk_z/2) * z_sign)
+	make_box(box_size, box_position, element_colors["sidewalk"])
+	
+func draw_side_strip_ew(node_position, cross_section_ns, cross_section_ew, x_sign):
+	var sidewalk_x = sidewalk_width(cross_section_ns)
+	var offset_x = (total_width(cross_section_ns)) / 2.0
+	var box_size = Vector3(sidewalk_x, element_heights["sidewalk"], total_width(cross_section_ew))
+	var box_position = Vector3(node_position.x + (offset_x - sidewalk_x/2) * x_sign, element_heights["sidewalk"] / 2.0, node_position.y)
+	make_box(box_size, box_position, element_colors["sidewalk"])
+	
+	
 func draw_pavement(node_position, arms):
 	var width_ns = 0.0
 	var width_ew = 0.0
@@ -174,9 +189,36 @@ func draw_intersection(node_index):
 		var arm_ysign = corner[3]
 		if arms.has(arm_ns) and arms.has(arm_ew):
 			draw_corner(node_position, arms[arm_ns]["cross_section"], arms[arm_ew]["cross_section"], arm_xsign, arm_ysign)
-			
+
+	var cross_section_ew
+	var cross_section_ns
+	var z_sign
+	var x_sign
+	
+	# Pick the streets to measure from, and which side is empty
+	if arms.has("east"):
+		cross_section_ew = arms["east"]["cross_section"]
+		x_sign = -1
+	else:
+		cross_section_ew = arms["west"]["cross_section"]
+		x_sign = 1
+	if arms.has("south"):
+		cross_section_ns = arms["south"]["cross_section"]
+		z_sign = -1
+	else:
+		cross_section_ns = arms["north"]["cross_section"]
+		z_sign = 1
+
+	# Draw a strip on each side with no street
+	if not arms.has("north") or not arms.has("south"):
+		draw_side_strip(node_position, cross_section_ns, cross_section_ew, z_sign)
+	if not arms.has("east") or not arms.has("west"):
+		draw_side_strip_ew(node_position, cross_section_ns, cross_section_ew, x_sign)
+		
 	# Making the pavement in the middle	
 	draw_pavement(node_position, arms)
+	
+	
 
 func get_arms(node_index):
 	var arms = {}
@@ -217,8 +259,9 @@ func _ready():
 	print(nodes)
 	for segment in segments:
 		draw_segment(segment["a"], segment["b"], segment["cross_section"])
-	#for i in range(nodes.size()): draw_intersection(i)
+	for i in range(nodes.size()): draw_intersection(i)
 	
+		
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		var camera = get_viewport().get_camera_3d()
